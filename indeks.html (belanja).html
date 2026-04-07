@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>MyStore Final</title>
+
+<style>
+body{margin:0;font-family:Poppins;background:#eef2ff}
+
+/* LOGIN */
+#loginPage{
+height:100vh;display:flex;justify-content:center;align-items:center;
+background:linear-gradient(135deg,#1d2671,#c33764);
+}
+.login-box{
+background:white;padding:40px;border-radius:20px;width:320px;text-align:center;
+}
+
+/* NAV */
+.navbar{
+background:white;padding:15px 30px;
+display:flex;justify-content:space-between;
+}
+
+button{
+background:#6c63ff;color:white;border:none;
+padding:8px 12px;border-radius:10px;cursor:pointer;
+}
+button:hover{background:#574fd6}
+
+.page{display:none;padding:30px}
+.active{display:block}
+
+/* DASHBOARD */
+.hero{
+background:linear-gradient(135deg,#6c63ff,#00c9ff);
+color:white;padding:40px;border-radius:20px;
+}
+.stats{
+display:grid;grid-template-columns:repeat(3,1fr);
+gap:20px;margin-top:20px;
+}
+.stat{
+background:white;padding:20px;border-radius:15px;text-align:center;
+}
+
+/* PRODUK */
+.grid{
+display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+gap:20px;margin-top:20px;
+}
+.card{
+background:white;border-radius:20px;overflow:hidden;
+box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+.card img{width:100%;height:150px;object-fit:cover}
+.info{padding:15px}
+.price{color:#6c63ff;font-weight:bold}
+
+/* KERANJANG */
+#cart{background:#667eea;color:white;border-radius:20px}
+.cart-card{
+background:rgba(255,255,255,0.2);
+padding:10px;margin:10px;border-radius:10px;
+display:flex;justify-content:space-between;
+}
+
+/* BAYAR */
+#pay{background:#ff9966;color:white;border-radius:20px}
+.pay-box{
+background:white;color:black;
+padding:20px;border-radius:20px;width:300px;margin:auto;
+}
+
+input{width:100%;padding:10px;margin:10px 0;border-radius:10px}
+</style>
+</head>
+
+<body>
+
+<div id="loginPage">
+<div class="login-box">
+<h2>MyStore</h2>
+<input id="user" placeholder="Username">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+</div>
+</div>
+
+<div id="app" style="display:none">
+
+<div class="navbar">
+<b>MyStore</b>
+<div>
+<button onclick="showPage('home')">Dashboard</button>
+<button onclick="showPage('produk')">Produk</button>
+<button onclick="showPage('cart')">Keranjang</button>
+<button onclick="showPage('pay')">Bayar</button>
+<button onclick="showPage('chat')">Chat 💬</button>
+</div>
+</div>
+
+<div id="home" class="page active">
+<div class="hero">
+<h2>Selamat Datang</h2>
+</div>
+
+<div class="stats">
+<div class="stat"><h3 id="statProduk">0</h3><p>Produk</p></div>
+<div class="stat"><h3 id="statCart">0</h3><p>Keranjang</p></div>
+<div class="stat"><h3 id="statTotal">0</h3><p>Total</p></div>
+</div>
+</div>
+
+<div id="produk" class="page">
+<h2>Produk</h2>
+<div id="listProduk" class="grid"></div>
+</div>
+
+<div id="cart" class="page">
+<h2>Keranjang</h2>
+<div id="keranjang"></div>
+<h3>Total: <span id="totalText">0</span></h3>
+</div>
+
+<div id="pay" class="page">
+<h2>Checkout</h2>
+<div class="pay-box">
+<div id="summary"></div>
+<input id="nama" placeholder="Nama">
+<button onclick="bayar()">Bayar</button>
+</div>
+</div>
+
+<!-- CHAT -->
+<div id="chat" class="page">
+<h2>Chat Admin 💬</h2>
+<div id="chatBox" style="height:300px;overflow:auto;background:white;color:black;padding:10px;border-radius:10px;"></div>
+<input id="chatInput" placeholder="Ketik pesan...">
+<button onclick="kirimChat()">Kirim</button>
+</div>
+
+</div>
+
+<script>
+
+// SEMUA SCRIPT KAMU TETAP (TIDAK DIUBAH)
+let data = JSON.parse(localStorage.getItem("produk")) || [];
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let total = JSON.parse(localStorage.getItem("total")) || 0;
+
+function login(){
+loginPage.style.display="none";
+app.style.display="block";
+tampilProduk();
+updateCart();
+}
+
+function showPage(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+if(id==="chat") tampilChat();
+}
+
+function tampilProduk(){
+let html="";
+data.forEach((p,i)=>{
+html+=`
+<div class="card">
+<img src="${p.img}">
+<div class="info">
+<h4>${p.nama}</h4>
+<div class="price">${p.harga}</div>
+<button onclick="tambahKeranjang(${i})">🛒</button>
+</div>
+</div>`;
+});
+listProduk.innerHTML=html;
+}
+
+function tambahKeranjang(i){
+cart.push(data[i]);
+total+=data[i].harga;
+localStorage.setItem("cart", JSON.stringify(cart));
+localStorage.setItem("total", total);
+updateCart();
+}
+
+function updateCart(){
+let html="";
+cart.forEach((p,i)=>{
+html+=`
+<div class="cart-card">
+<span>${p.nama} - ${p.harga}</span>
+<button onclick="hapus(${i})">Hapus</button>
+</div>`;
+});
+keranjang.innerHTML=html;
+totalText.innerText=total;
+}
+
+function hapus(i){
+total-=cart[i].harga;
+cart.splice(i,1);
+localStorage.setItem("cart", JSON.stringify(cart));
+localStorage.setItem("total", total);
+updateCart();
+}
+
+function bayar(){
+alert("Pembayaran berhasil!");
+}
+
+// ===== TAMBAHAN CHAT =====
+let chats = JSON.parse(localStorage.getItem("chat")) || [];
+
+function tampilChat(){
+let html="";
+chats.forEach(c=>{
+html+=`
+<div style="
+margin:5px;
+padding:8px;
+border-radius:10px;
+background:${c.role==="admin"?"#6c63ff":"#ddd"};
+color:${c.role==="admin"?"white":"black"};
+text-align:${c.role==="admin"?"right":"left"};
+">
+${c.role}: ${c.text}
+</div>`;
+});
+chatBox.innerHTML=html;
+chatBox.scrollTop=chatBox.scrollHeight;
+}
+
+function kirimChat(){
+if(chatInput.value==="") return;
+
+chats.push({role:"user",text:chatInput.value});
+localStorage.setItem("chat", JSON.stringify(chats));
+chatInput.value="";
+tampilChat();
+}
+
+setInterval(()=>{
+chats = JSON.parse(localStorage.getItem("chat")) || [];
+if(document.getElementById("chat").classList.contains("active")){
+tampilChat();
+}
+},1000);
+
+</script>
+
+</body>
+</html>
